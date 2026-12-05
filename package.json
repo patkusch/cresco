@@ -3,9 +3,14 @@
   "private": false,
   "version": "0.1.0",
   "author": "patkusch",
-  "repository": { "type": "git", "url": "git+https://github.com/patkusch/cresco.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/patkusch/cresco.git"
+  },
   "homepage": "https://github.com/patkusch/cresco#readme",
-  "bugs": { "url": "https://github.com/patkusch/cresco/issues" },
+  "bugs": {
+    "url": "https://github.com/patkusch/cresco/issues"
+  },
   "description": "A skill-demand radar that tells you what to learn next and where to learn it free.",
   "license": "MIT",
   "type": "module",
@@ -49,7 +54,7 @@
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
     "@vitejs/plugin-react": "^5.0.4",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.9.3",
