@@ -2,6 +2,10 @@
 
 What changed and when, newest first. This project does not have numbered releases, so the entries are grouped by month.
 
+## 2026-12
+
+- esbuild updated to 0.28, and other packages within their current ranges.
+
 ## 2026-10 and 2026-11
 
 - Dashboard remembers the retest result and shows every leading indicator's latest test.
