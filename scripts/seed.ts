@@ -1,6 +1,7 @@
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scriptOptions } from '../server/cli-args.ts';
 import { SKILLS } from '../server/taxonomy.ts';
 import type { Ledger, Observation, Snapshot } from '../server/types.ts';
 import { computeSignals } from '../server/signal.ts';
@@ -33,7 +34,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = process.env.CRESCO_DATA_DIR ?? join(ROOT, 'data');
 const FIXTURES_DIR = process.env.CRESCO_FIXTURES_DIR ?? join(ROOT, 'fixtures');
 const LEDGER_FILE = join(DATA_DIR, 'ledger.json');
-const FORCE = process.argv.includes('--force');
+const FORCE = scriptOptions({ flags: ['force'] }).force === true;
 
 // Decide before anything is generated or written, fixtures included. loadLedger
 // throws on a corrupt file, which is right: a run from here would overwrite it.

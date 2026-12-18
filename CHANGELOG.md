@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- The scripts no longer ignore options they do not know. A typo such as `--forse`, or `--only mcp` with a space instead of `=`, used to be skipped and the full default run went ahead; now the script stops and lists the options it takes.
 - esbuild updated to 0.28, and other packages within their current ranges.
 
 ## 2026-10 and 2026-11

@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { scriptOptions } from '../server/cli-args.ts';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,8 +36,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = process.env.CRESCO_DATA_DIR ?? join(ROOT, 'data');
 const LEDGER_FILE = join(DATA_DIR, 'ledger.json');
 let MONTHS = Number(process.env.BACKFILL_MONTHS ?? 8);
-const EXTEND = process.argv.includes('--extend');
-const FORCE = process.argv.includes('--force');
+const options = scriptOptions({ flags: ['extend', 'force'] });
+const EXTEND = options.extend === true;
+const FORCE = options.force === true;
 
 interface AlgoliaStory { objectID: string; title: string; created_at: string; created_at_i: number }
 interface HNItem { children?: HNItem[]; text?: string | null }

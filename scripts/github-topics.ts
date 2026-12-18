@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLedger } from '../server/ledger.ts';
+import { scriptOptions } from '../server/cli-args.ts';
 import { GITHUB_TOPICS, MIN_NONZERO_MONTHS, repoCount, shareOf, assertVaries } from '../server/collectors/github-topics.ts';
 import type { LeadingData } from '../server/collectors/leading.ts';
 
@@ -16,7 +17,7 @@ import type { LeadingData } from '../server/collectors/leading.ts';
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'github-topics.json');
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
+const args = scriptOptions({ values: ['only', 'months'], flags: ['fresh'] });
 
 interface Snapshot extends LeadingData {
   collectedAt?: string;

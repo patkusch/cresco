@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLedger } from '../server/ledger.ts';
+import { scriptOptions } from '../server/cli-args.ts';
 import {
   CONFERENCE_CATEGORIES,
   MIN_NONZERO_MONTHS,
@@ -28,7 +29,7 @@ import type { LeadingData } from '../server/collectors/leading.ts';
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'conference-programmes.json');
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
+const args = scriptOptions({ flags: ['fresh'] });
 
 interface Snapshot extends LeadingData {
   collectedAt?: string;

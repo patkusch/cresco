@@ -1,0 +1,42 @@
+/**
+ * Reads `--name=value` options and `--flag` switches for the npm scripts.
+ *
+ * The scripts used to read process.argv loosely, so `--forse`, `--onyl=mcp` or
+ * `--only mcp` (a space, not =) were quietly ignored and the script did the
+ * full default run instead, sometimes writing over the saved results. Anything
+ * not on the list now stops the script before it does any work.
+ */
+export interface OptionSpec { values?: string[]; flags?: string[] }
+
+export function readOptions(argv: string[], spec: OptionSpec): Record<string, string | true> {
+  const values = spec.values ?? [];
+  const flags = spec.flags ?? [];
+  const known = [...values, ...flags].map((n) => `--${n}`).join(', ') || 'none';
+  const out: Record<string, string | true> = {};
+  for (const arg of argv) {
+    if (!arg.startsWith('--')) throw new Error(`unexpected argument "${arg}". Options are: ${known}`);
+    const eq = arg.indexOf('=');
+    const name = eq === -1 ? arg.slice(2) : arg.slice(2, eq);
+    if (values.includes(name)) {
+      const value = eq === -1 ? '' : arg.slice(eq + 1);
+      if (!value) throw new Error(`--${name} needs a value, written as --${name}=...`);
+      out[name] = value;
+    } else if (flags.includes(name)) {
+      if (eq !== -1) throw new Error(`--${name} takes no value`);
+      out[name] = true;
+    } else {
+      throw new Error(`unknown option --${name}. Options are: ${known}`);
+    }
+  }
+  return out;
+}
+
+/** readOptions for a script: prints the problem and exits 2 instead of throwing. */
+export function scriptOptions(spec: OptionSpec, argv = process.argv.slice(2)): Record<string, string | true> {
+  try {
+    return readOptions(argv, spec);
+  } catch (err) {
+    console.error((err as Error).message);
+    process.exit(2);
+  }
+}

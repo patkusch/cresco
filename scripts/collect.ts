@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { CollectRefused, runCollection } from '../server/pipeline.ts';
+import { scriptOptions } from '../server/cli-args.ts';
 
 /**
  * One unattended run. Wire to cron/launchd and it accumulates while you are away:
@@ -10,11 +11,12 @@ import { CollectRefused, runCollection } from '../server/pipeline.ts';
  * ledger from this run (see server/backfill-guard.ts).
  * `CRESCO_DATA_DIR` points the script at another data directory (used by tests).
  */
+const options = scriptOptions({ flags: ['paths', 'force'] });
 let report;
 try {
   report = await runCollection({
-    refreshPaths: process.argv.includes('--paths'),
-    force: process.argv.includes('--force'),
+    refreshPaths: options.paths === true,
+    force: options.force === true,
   });
 } catch (err) {
   if (!(err instanceof CollectRefused)) throw err;

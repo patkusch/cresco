@@ -3,6 +3,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA, loadLedger } from '../server/ledger.ts';
+import { scriptOptions } from '../server/cli-args.ts';
 import { loadIndicators, availableSources } from '../server/sources.ts';
 import { MAX_LAG, hiringByMonth, pairsAtLag, pearson, mulberry32, shuffled, median, publishesHoldoutTable } from '../server/leadlag.ts';
 
@@ -29,7 +30,7 @@ const SPLITS = 400;
 // `--only=github` tests one source; `--scale=100` multiplies that source's values
 // first. The growth step skips any month whose starting value is below 1, so a
 // series stored per 10,000 loses its quietest months; rescaling keeps them.
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
+const args = scriptOptions({ values: ['only', 'scale'] });
 const leading = loadIndicators();
 const SOURCES = availableSources(leading).filter((s) => !args.only || String(args.only).split(',').includes(s));
 const SCALE = Number(args.scale ?? 1);
