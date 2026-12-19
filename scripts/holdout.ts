@@ -3,7 +3,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA, loadLedger } from '../server/ledger.ts';
-import { scriptOptions } from '../server/cli-args.ts';
+import { orStop, readNumber, scriptOptions } from '../server/cli-args.ts';
 import { loadIndicators, availableSources } from '../server/sources.ts';
 import { MAX_LAG, hiringByMonth, pairsAtLag, pearson, mulberry32, shuffled, median, publishesHoldoutTable } from '../server/leadlag.ts';
 
@@ -33,7 +33,7 @@ const SPLITS = 400;
 const args = scriptOptions({ values: ['only', 'scale'] });
 const leading = loadIndicators();
 const SOURCES = availableSources(leading).filter((s) => !args.only || String(args.only).split(',').includes(s));
-const SCALE = Number(args.scale ?? 1);
+const SCALE = orStop(() => readNumber('--scale', args.scale, 1, { whole: false }));
 if (SCALE !== 1) {
   for (const bySource of Object.values(leading.series)) {
     for (const s of SOURCES) {

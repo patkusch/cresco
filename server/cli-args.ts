@@ -31,12 +31,27 @@ export function readOptions(argv: string[], spec: OptionSpec): Record<string, st
   return out;
 }
 
-/** readOptions for a script: prints the problem and exits 2 instead of throwing. */
-export function scriptOptions(spec: OptionSpec, argv = process.argv.slice(2)): Record<string, string | true> {
+/** A number above 0 from an option or a setting. Left out or empty means the default. */
+export function readNumber(label: string, raw: string | true | undefined, fallback: number, { whole = true } = {}): number {
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0 || (whole && !Number.isInteger(n))) {
+    throw new Error(`${label} must be a ${whole ? 'whole ' : ''}number above 0, not "${raw}"`);
+  }
+  return n;
+}
+
+/** For a script: run `read`, and if it throws, print the problem and exit 2. */
+export function orStop<T>(read: () => T): T {
   try {
-    return readOptions(argv, spec);
+    return read();
   } catch (err) {
     console.error((err as Error).message);
     process.exit(2);
   }
+}
+
+/** readOptions for a script: prints the problem and exits 2 instead of throwing. */
+export function scriptOptions(spec: OptionSpec, argv = process.argv.slice(2)): Record<string, string | true> {
+  return orStop(() => readOptions(argv, spec));
 }

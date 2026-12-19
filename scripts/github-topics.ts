@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLedger } from '../server/ledger.ts';
-import { scriptOptions } from '../server/cli-args.ts';
+import { orStop, readNumber, scriptOptions } from '../server/cli-args.ts';
 import { GITHUB_TOPICS, MIN_NONZERO_MONTHS, repoCount, shareOf, assertVaries } from '../server/collectors/github-topics.ts';
 import type { LeadingData } from '../server/collectors/leading.ts';
 
@@ -18,6 +18,7 @@ import type { LeadingData } from '../server/collectors/leading.ts';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'github-topics.json');
 const args = scriptOptions({ values: ['only', 'months'], flags: ['fresh'] });
+const MONTHS = orStop(() => readNumber('--months', args.months, 0));
 
 interface Snapshot extends LeadingData {
   collectedAt?: string;
@@ -46,7 +47,7 @@ const lastDay = (m: string) => {
 };
 
 let months = monthRange(ledgerMonths[0], ledgerMonths.at(-1)!, EXTRA_LEAD);
-if (args.months) months = months.slice(-Number(args.months));
+if (args.months) months = months.slice(-MONTHS);
 const only = args.only ? new Set(String(args.only).split(',')) : null;
 const skills = Object.entries(GITHUB_TOPICS).filter(([id]) => !only || only.has(id));
 

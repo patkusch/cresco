@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readOptions } from '../server/cli-args.ts';
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readNumber, readOptions } from '../server/cli-args.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const script = (name: string, args: string[], env: Record<string, string> = {}) =>
+  spawnSync(process.execPath, [join(ROOT, 'scripts', name), ...args], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...env } });
 
 const spec = { values: ['only', 'months'], flags: ['fresh'] };
 
@@ -22,4 +29,20 @@ test('an option that needs a value, given without one, stops the run', () => {
 test('a flag given a value, or a word with no dashes, stops the run', () => {
   assert.throws(() => readOptions(['--fresh=no'], spec), /--fresh takes no value/);
   assert.throws(() => readOptions(['mcp'], spec), /unexpected argument "mcp"/);
+});
+
+test('a number is read, left out means the default, and anything else stops the run', () => {
+  assert.equal(readNumber('--months', '12', 8), 12);
+  assert.equal(readNumber('--months', undefined, 8), 8);
+  assert.equal(readNumber('MONTHS', '', 8), 8);
+  assert.equal(readNumber('--scale', '0.5', 1, { whole: false }), 0.5);
+  for (const bad of ['abc', '0', '-3', '1.5', '12months', 'Infinity']) {
+    assert.throws(() => readNumber('--months', bad, 8), /--months must be a whole number above 0/, bad);
+  }
+});
+
+test('holdout stops on a scale that is not a number', () => {
+  const r = script('holdout.ts', ['--only=github', '--scale=abc']);
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stderr, /--scale must be a number above 0, not "abc"/);
 });
