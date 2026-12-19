@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readNumber, readOptions } from '../server/cli-args.ts';
+import { readNames, readNumber, readOptions } from '../server/cli-args.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const script = (name: string, args: string[], env: Record<string, string> = {}) =>
@@ -45,4 +45,16 @@ test('holdout stops on a scale that is not a number', () => {
   const r = script('holdout.ts', ['--only=github', '--scale=abc']);
   assert.equal(r.status, 2, r.stdout);
   assert.match(r.stderr, /--scale must be a number above 0, not "abc"/);
+});
+
+test('--only takes known names, and a typo stops the run', () => {
+  assert.deepEqual(readNames('--only', 'mcp, rust', ['mcp', 'rust', 'go']), ['mcp', 'rust']);
+  assert.equal(readNames('--only', undefined, ['mcp']), null);
+  assert.throws(() => readNames('--only', 'mcp,rsut', ['mcp', 'rust']), /--only does not know "rsut". Choose from: mcp, rust/);
+});
+
+test('holdout and github-topics stop on an unknown name before doing any work', () => {
+  const r = script('holdout.ts', ['--only=githb']);
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stderr, /--only does not know "githb"\. Choose from: .*github/);
 });

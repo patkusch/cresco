@@ -41,6 +41,16 @@ export function readNumber(label: string, raw: string | true | undefined, fallba
   return n;
 }
 
+/** A comma-separated list of names from an option, every one of them known. Left out means null. */
+export function readNames(label: string, raw: string | true | undefined, known: string[]): string[] | null {
+  if (raw === undefined) return null;
+  const names = String(raw).split(',').map((n) => n.trim()).filter(Boolean);
+  for (const n of names) {
+    if (!known.includes(n)) throw new Error(`${label} does not know "${n}". Choose from: ${known.join(', ')}`);
+  }
+  return names;
+}
+
 /** For a script: run `read`, and if it throws, print the problem and exit 2. */
 export function orStop<T>(read: () => T): T {
   try {
