@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { scriptOptions } from '../server/cli-args.ts';
+import { orStop, readNumber, scriptOptions } from '../server/cli-args.ts';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,7 @@ import type { Ledger, Observation, Snapshot } from '../server/types.ts';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = process.env.CRESCO_DATA_DIR ?? join(ROOT, 'data');
 const LEDGER_FILE = join(DATA_DIR, 'ledger.json');
-let MONTHS = Number(process.env.BACKFILL_MONTHS ?? 8);
+let MONTHS = orStop(() => readNumber('BACKFILL_MONTHS', process.env.BACKFILL_MONTHS, 8));
 const options = scriptOptions({ flags: ['extend', 'force'] });
 const EXTEND = options.extend === true;
 const FORCE = options.force === true;

@@ -2,10 +2,11 @@ import 'dotenv/config';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { orStop, readNumber } from '../server/cli-args.ts';
 import { collectLeading } from '../server/collectors/leading.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MONTHS = Number(process.env.LEADING_MONTHS ?? 36);
+const MONTHS = orStop(() => readNumber('LEADING_MONTHS', process.env.LEADING_MONTHS, 36));
 
 const data = await collectLeading(MONTHS);
 

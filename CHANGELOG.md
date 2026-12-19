@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- `BACKFILL_MONTHS=eight` said the Hacker News archive could not be reached, which was not the problem. It, `LEADING_MONTHS` and `PATH_LIMIT` now say they need a number.
 - A mistyped name after `--only` tested or collected nothing, and the script still finished as if all was well. It now stops and lists the names it knows.
 - `--scale=abc` turned every result into nonsense, and `--months=abc` quietly ran every month (a three-hour job). Both scripts now stop and say what they need.
 - The scripts no longer ignore options they do not know. A typo such as `--forse`, or `--only mcp` with a space instead of `=`, used to be skipped and the full default run went ahead; now the script stops and lists the options it takes.

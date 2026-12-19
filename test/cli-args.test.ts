@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readNames, readNumber, readOptions } from '../server/cli-args.ts';
@@ -57,4 +59,15 @@ test('holdout and github-topics stop on an unknown name before doing any work', 
   const r = script('holdout.ts', ['--only=githb']);
   assert.equal(r.status, 2, r.stdout);
   assert.match(r.stderr, /--only does not know "githb"\. Choose from: .*github/);
+});
+
+test('the settings that take a number stop the run when they are not one', () => {
+  const offline = ['--import', join(ROOT, 'test', 'helpers', 'stub-hn.mjs'), join(ROOT, 'scripts', 'backfill.ts')];
+  const dir = mkdtempSync(join(tmpdir(), 'cresco-setting-'));
+  const r = spawnSync(process.execPath, offline, {
+    cwd: ROOT, encoding: 'utf8', env: { ...process.env, CRESCO_DATA_DIR: dir, BACKFILL_MONTHS: 'eight' },
+  });
+  rmSync(dir, { recursive: true, force: true });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /BACKFILL_MONTHS must be a whole number above 0, not "eight"/);
 });

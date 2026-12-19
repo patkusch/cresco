@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { orStop, readNumber } from '../server/cli-args.ts';
 import { fetchLearningPath } from '../server/collectors/index.ts';
 import { SKILLS } from '../server/taxonomy.ts';
 import { loadLedger, loadPaths, savePaths } from '../server/ledger.ts';
@@ -19,7 +20,7 @@ async function main() {
   // so those are built last and only if quota allows.
   const established = signals.filter((s) => s.verdict === 'table-stakes');
   const rest = signals.filter((s) => s.verdict === 'rising' || s.verdict === 'hype');
-  const worth = [...established, ...rest].slice(0, Number(process.env.PATH_LIMIT ?? 20));
+  const worth = [...established, ...rest].slice(0, orStop(() => readNumber('PATH_LIMIT', process.env.PATH_LIMIT, 20)));
   const paths = loadPaths();
 
   console.log(`building paths for ${worth.length} skills (${established.length} established first)\n`);
