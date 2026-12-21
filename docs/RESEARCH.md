@@ -323,17 +323,79 @@ months moved most, which fits posts being deleted once a role is filled. It is t
 backtest moved from 93 graded calls at 34% to 84 at 36%, partly from the two new months
 and partly from this drift.
 
+**2026-12-21 — looked at again with November added. It passes the rule on paper; we do
+not count it.** The monthly refresh added November 2026 (231 posts; December was skipped,
+its thread is under 28 days old) and re-ran `npm run rescaled-retest` with no changes to
+the method, lag, seed or thresholds:
+
+| | |
+|---|---|
+| New months | 2026-09, 2026-10, 2026-11 |
+| Skill-months paired | 167 |
+| Correlation | +0.159 |
+| Shuffled-null median | −0.017 |
+| Nulls beating it | 1.4% (survive needs under 5% and a correlation over 0.15) |
+| Verdict | **SURVIVES** |
+
+The verdict is reported as the script gave it. Then we checked where the change came
+from, by re-running the same test on parts of the data. These runs were chosen after
+seeing the result, so they explain it; they are not new tests.
+
+| Run | Pairs | Correlation | Nulls beating it |
+|---|---|---|---|
+| Sep + Oct, counts as read on 2026-11-04 | 115 | +0.023 | 26.3% |
+| Sep + Oct, counts as read on 2026-12-21 | 115 | +0.146 | 2.6% |
+| November alone | 52 | +0.183 | 10.5% |
+| Sep + Oct as read on 2026-11-04, plus November | 168 | +0.029 | 22.1% |
+| All three, as read on 2026-12-21 (the result above) | 167 | +0.159 | 1.4% |
+| September alone | 59 | +0.301 | 2.5% |
+| October alone | 56 | +0.048 | 34.8% |
+
+**The pass comes from the archive, not from November.** The same two months that failed
+on 2026-11-04 nearly pass when re-read today. With the old counts for those months,
+adding November still fails. cresco's counting code did not change between the two
+reads (the commits since 2026-11-05 only tighten command-line option checks), so the
+counts moved because Hacker News did.
+
+The drift is much larger than the one measured on 2026-11-04. Comparing the two reads,
+per 1,000 posts:
+
+| Month | Skills that moved (of 64) | Mean move | Largest |
+|---|---|---|---|
+| 2026-05 | 53 | 0.68 | C# −3.0 |
+| 2026-06 | 57 | 0.66 | Postgres −5.4 |
+| 2026-07 | 56 | 0.88 | Python −12.3 |
+| 2026-08 | 53 | 2.16 | observability −15.5 |
+| 2026-09 | 57 | 1.43 | observability −7.3 |
+| 2026-10 | 54 | 1.31 | Python −6.8 |
+
+1,504 of 4,736 skill-months moved, across 41 of 74 months, mostly downwards, which fits
+posts being deleted once roles are filled. August moved most, and August is the base
+September's growth is measured from. That is why September swings the result.
+
+Why it is not counted as a real pass:
+
+- The pass depends on drift of the same size as the effect being tested.
+- It is the second look at the same test. Looking again until a test passes is a known
+  way to get a false yes, and the 2026-11-04 note said a re-run "should be read as this
+  same test".
+- A correlation of +0.159 explains about 2.5% of the variation in hiring growth.
+
+GitHub topic-creation stays rejected. The backtest moved from 84 graded calls at 36% to
+87 at 39%, partly from November and partly from this drift. `docs/PREREGISTERED.md` was
+not edited; its SHA-256 still matches on 2026-12-21.
+
 ---
 
 ## Next actions, in order
 
-1. *Done: 72 months by 2026-09-08 (Sep 2020 on), 74 by 2026-11-04.* **Extend the hiring
+1. *Done: 72 months by 2026-09-08 (Sep 2020 on), 74 by 2026-11-04, 75 by 2026-12-21.* **Extend the hiring
    backfill backwards** to 60+ months. Unblocks everything else.
 2. *Done: built, tested and rejected.* Build **SEC EDGAR** and **GitHub topic-creation** collectors, with word-boundary
    matching, hand-checked disambiguation per skill, and share-normalisation.
-3. *Done 2026-11-05 on 74 months: nothing survives.* Re-run `holdout` with the longer
+3. *Done 2026-11-05 on 74 months and 2026-12-21 on 75: nothing survives.* Re-run `holdout` with the longer
    hiring history before trusting any new lead.
-4. Add the **Indeed Hiring Lab** Software Development index as a control series — one
+4. *Done: `data/market.json` holds it, and using it to adjust the backtest was rejected (−17 points).* Add the **Indeed Hiring Lab** Software Development index as a control series — one
    CSV, and it closes a real blind spot in the share-based measure.
 5. Only then consider wiring a leading indicator into a verdict. *Nothing has earned it.*
 6. *Done 2026-09-16: built, tested and rejected — the closest miss yet.* Build the
@@ -341,3 +403,7 @@ and partly from this drift.
 7. **Each month, once the new hiring thread is 28 days old, run `npm run refresh`.** It adds
    the month, re-grades every call, re-tests every indicator and re-runs the pre-registered
    retest. Then update the README; `npm test` fails until its numbers match.
+8. **Freeze each hiring month once it has settled.** Hacker News counts keep moving for
+   months as posts are deleted, so a re-run on the same months can change its answer
+   (2026-12-21 above). Read each month once, after it settles, and keep that reading,
+   so later looks are judged on numbers that cannot shift.
