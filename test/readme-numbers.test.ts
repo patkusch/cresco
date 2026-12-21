@@ -81,3 +81,32 @@ describe('README month counts match data/ledger.json', () => {
     assert.match(readme, new RegExp(`- ${n} real months \\(${range}\\)`));
   });
 });
+
+describe('README verdict summaries match data/backtest.json', () => {
+  const b = json('backtest.json');
+  const v = b.byVerdict;
+
+  test('the verdict key gives each verdict its current hit rate', () => {
+    const KEY: Record<string, string> = {
+      '🔵 Table stakes': 'table-stakes',
+      '⚪ Cooling': 'cooling',
+      '🟢 Rising': 'rising',
+      '🟡 Hype': 'hype',
+    };
+    for (const [label, verdict] of Object.entries(KEY)) {
+      assert.ok(row(label)[2].startsWith(`${v[verdict].rate}%`), `${label}: ${row(label)[2]}`);
+    }
+  });
+
+  test('the 25-versus-64-skills table has a column for today', () => {
+    const t = v['table-stakes'];
+    const c = v.cooling;
+    assert.match(readme, new RegExp(`\\| Established \\| 71%, 0 wrong \\| 57%, 0 wrong \\| ${t.rate}%, ${t.wrong} wrong \\|`));
+    assert.match(readme, new RegExp(`\\| Receding \\| 64%, 0 wrong \\| 33%, 20 wrong \\| ${c.rate}%, ${c.wrong} wrong \\|`));
+  });
+
+  test('the rising sentence', () => {
+    const r = v.rising;
+    assert.match(readme, new RegExp(`\`rising\` is ${r.rate}% — ${r.wrong} wrong calls against ${r.correct}\\s+right`));
+  });
+});

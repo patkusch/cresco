@@ -204,10 +204,10 @@ An earlier version of this README said the system had been **wrong zero times ac
 curated set of 25 mostly high-volume skills. Expanding to 64 — adding cloud, mobile,
 mainstream languages and lower-volume specialisms — broke half of it.
 
-| | on 25 skills | on 64 skills |
-|---|---|---|
-| **Established** | 71%, 0 wrong | **57%, 0 wrong** |
-| Receding | 64%, 0 wrong | **33%, 20 wrong** |
+| | on 25 skills | on 64 skills, floor 3 (Aug 2026) | on 64 skills today, floor 6 |
+|---|---|---|---|
+| **Established** | 71%, 0 wrong | 57%, 0 wrong | **57%, 0 wrong** |
+| Receding | 64%, 0 wrong | 33%, 20 wrong | **69%, 3 wrong** |
 
 **Established held.** It is the only call in this system that is stable across every
 evidence threshold tested — its calls live in high-volume skills, so the floor does not
@@ -216,6 +216,8 @@ move it. *This is assumed knowledge now* is a claim the data supports.
 **Receding did not.** Its perfect record was an artefact of the narrow skill set. It has
 been demoted out of the trusted tier on its own evidence, and now sits alongside `rising`
 and `hype` with its real number attached.
+With the floor at 6 and 75 months of data it reads 69% today, but it is still wrong 3
+times, so it stays out of the trusted tier.
 
 The evidence floor was also raised from 3 to 6 as part of this. The original was never
 genuinely tested: every skill in the old taxonomy was high-volume, so the effective
@@ -227,7 +229,7 @@ it.
 **It can tell you what has become assumed knowledge.** 57%, never wrong, robust to every
 threshold we tried. Those are the calls worth acting on.
 
-**It cannot tell you what will rise next.** `rising` is 21% — 40 wrong calls against 12
+**It cannot tell you what will rise next.** `rising` is 24% — 32 wrong calls against 13
 right. Every "skills to learn in 2026" list is making exactly this call, and six years of
 data say it cannot be made reliably from this evidence.
 
@@ -420,10 +422,10 @@ Three rules keep the score honest, and each exists because it caught a real bug:
 
 | Verdict | Means | Measured hit rate |
 |---|---|---|
-| 🔵 **Table stakes** | Assumed rather than advertised — gaps here cost you quietly. | **71%**, never wrong |
-| ⚪ **Cooling** | Demand receding. | **64%**, never wrong |
-| 🟢 **Rising** | Climbing, and hiring is carrying the rise. | 29% — do not act on this |
-| 🟡 **Hype** | Loud, but nobody is paying for it yet. | 20% — do not act on this |
+| 🔵 **Table stakes** | Assumed rather than advertised — gaps here cost you quietly. | **57%**, never wrong |
+| ⚪ **Cooling** | Demand receding. | 69%, but 3 wrong — not trusted |
+| 🟢 **Rising** | Climbing, and hiring is carrying the rise. | 24% — do not act on this |
+| 🟡 **Hype** | Loud, but nobody is paying for it yet. | 67%, on only 3 calls — too few to trust |
 | ⚫ **No call** | Not enough history to say anything honest. | — |
 
 <br>
