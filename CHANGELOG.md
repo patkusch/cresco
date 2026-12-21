@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- The dashboard's retest card now warns when the test has been run again, and says a pass driven by archive changes is not counted.
 - docs/RESEARCH.md explains the GitHub retest's pass: Hacker News changed its older months between reads. It also adds a plan to freeze each month once it settles, and marks the Indeed control as done.
 - November 2026 added: 75 months of hiring data. The backtest is now 39% right on 87 graded calls. All five early-warning signals still fail. The GitHub retest passes its rule on this second look, but the README explains why it is not counted.
 - `BACKFILL_MONTHS=eight` said the Hacker News archive could not be reached, which was not the problem. It, `LEADING_MONTHS` and `PATH_LIMIT` now say they need a number.

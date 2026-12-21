@@ -494,6 +494,17 @@ function Retest({ retest }: { retest: DashboardState['retest'] }) {
             {' '}2,000 shuffled versions did as well or better (a real signal needs under 5%).
           </p>
         )}
+        {retest.status === 'ran' && retest.months.length > 2 && (
+          <p>
+            <b>Read this with care.</b> The first run, on 2026-09 and 2026-10, failed (+0.023).
+            Running it again as months arrive is the same test, not a new one, and Hacker News
+            changes older months as job posts are deleted.
+            {retest.verdict !== 'DOES NOT SURVIVE' && (
+              <> This result comes mostly from that change, so it is not counted as a real pass.</>
+            )}{' '}
+            <a href="https://github.com/patkusch/cresco/blob/main/docs/RESEARCH.md#pre-registered-retest-notes">The research notes</a> have the numbers.
+          </p>
+        )}
         <a href="https://github.com/patkusch/cresco/blob/main/docs/PREREGISTERED.md">How the test was fixed in advance</a>
       </div>
     </>
