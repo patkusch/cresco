@@ -15,7 +15,7 @@ including the calls it cannot make.**
 ![TypeScript](https://img.shields.io/badge/TypeScript-3987e5?style=flat-square&labelColor=07080a)
 ![React 19](https://img.shields.io/badge/React_19-199e70?style=flat-square&labelColor=07080a)
 ![No keys required](https://img.shields.io/badge/API_keys-optional-c98500?style=flat-square&labelColor=07080a)
-![74 months real data](https://img.shields.io/badge/74_months-real_data-d55181?style=flat-square&labelColor=07080a)
+![74 months real data](https://img.shields.io/badge/75_months-real_data-d55181?style=flat-square&labelColor=07080a)
 
 </div>
 
@@ -71,6 +71,7 @@ extending it:
 | **72 months** | **+0.043** | **18.3%** | **dead** |
 | 72 months, rebuilt ledger | +0.002 | 38.3% | dead |
 | 74 months | +0.003 | 38.0% | dead |
+| 75 months | +0.004 | 37.8% | dead |
 
 A clean monotonic decay as the sample grew. That is the signature of a finding that was
 never real — an artefact of one small, recent window. The six-month lag stayed put the
@@ -80,12 +81,13 @@ whole way, which is what made it convincing; the correlation underneath it evapo
 
 | Candidate | Hold-out r | Nulls beating it | Verdict |
 |---|---|---|---|
-| **Conference programmes** — talks per topic at major conferences | +0.054 | 17.0% | rejected; was the closest miss at 72 months (+0.091, 8.8%) |
-| **GitHub** repos created per topic | +0.078 | 11.0% | rejected: moves with hiring, not ahead of it |
+| **Conference programmes** — talks per topic at major conferences | +0.080 | 9.0% | rejected; was the closest miss at 72 months (+0.091, 8.8%) |
+| **GitHub** repos created per topic | +0.075 | 11.8% | rejected: moves with hiring, not ahead of it |
 | **GitHub**, pre-registered retest on Sep–Oct 2026 | +0.023 | 26.3% | rejected again, on months it had never seen |
-| **SEC EDGAR** filings naming a technology | +0.040 | 42.3% | rejected, and the lag is 1–2 months |
-| **Wikipedia** pageviews | +0.003 | 38.0% | rejected |
-| **npm** downloads | −0.001 | 33.5% | rejected |
+| **GitHub**, the same retest looked at again on Sep–Nov 2026 | +0.159 | 1.4% | passes the rule on paper; not counted as a real pass (see below) |
+| **SEC EDGAR** filings naming a technology | +0.040 | 42.8% | rejected, and the lag is 1–2 months |
+| **Wikipedia** pageviews | +0.004 | 37.8% | rejected |
+| **npm** downloads | −0.005 | 36.5% | rejected |
 | **Market adjustment** (Indeed index) | — | — | rejected: −17pp on the backtest |
 
 Hold-out r is the correlation on skills the test never used to choose its lag.
@@ -93,7 +95,7 @@ Zero means no link, and 1 means a perfect one.
 "Nulls beating it" is the share of shuffled series, each skill paired with a different skill's hiring, that score as well.
 Anything above 5% means luck explains it.
 
-These numbers were re-run on 2026-11-05 on 74 months of hiring data (Sep 2020 → Oct 2026), and [`data/holdout.json`](data/holdout.json) holds them.
+These numbers were re-run on 2026-12-21 on 75 months of hiring data (Sep 2020 → Nov 2026), and [`data/holdout.json`](data/holdout.json) holds them.
 None of them changes verdict.
 EDGAR, Wikipedia and npm first scored +0.117, +0.043 and +0.012.
 The hiring history was rebuilt after that, when throttled months were dropped and the skill matcher was fixed.
@@ -119,6 +121,8 @@ The drop comes from the 17 new pairs, which sit on December 2025 and January 202
 The source records 5 conferences in January 2026, against 16 to 19 in each earlier January.
 A refetch on 2026-11-05 returned the same counts, so this is in the source, not a collection gap.
 Either way the verdict was already "rejected", and it stays that way.
+On 75 months (2026-12-21) it moved back to +0.080, with 9.0% of shuffled tests scoring as well.
+That is still above the 5% line and under the +0.1 floor, so it is still rejected.
 
 **GitHub was the next-closest candidate with a clear mechanism behind it.**
 Creating a repository is a deliberate act, unlike a download.
@@ -142,6 +146,17 @@ That test is now written down and dated in [`docs/PREREGISTERED.md`](docs/PREREG
 **It ran on 2026-11-04, on September and October 2026, and failed.** The correlation was +0.023, and 26.3% of shuffled series did as well or better.
 The 1% from the after-the-fact check did not hold on data it had not seen, so GitHub is rejected for good.
 
+**The same retest was looked at again on 2026-12-21, with November added, and this time it passed the rule.**
+On September to November the correlation was +0.159, and 1.4% of shuffled series did as well.
+We do not count this as a real pass, for three reasons:
+
+- **Most of the change came from the archive, not from November.** Hacker News job posts get deleted after roles are filled, so re-reading old months gives different counts. On today's counts, September and October alone give +0.146 (2.6% of shuffles beat it). With the counts read on 2026-11-04 for those two months, plus November, the test fails: +0.029, with 22.1% beating it.
+- **It is the second look at the same test.** Looking again until a test passes is a known way to get a false yes.
+- **Even taken at face value it is small.** A correlation of +0.159 means GitHub explains about 2.5% of the ups and downs in hiring.
+
+GitHub stays rejected. The fix for next time is to read each hiring month once, after it has settled, and then freeze it, so a later look is judged on numbers that cannot shift.
+[`docs/RESEARCH.md`](docs/RESEARCH.md) has the full breakdown.
+
 SEC EDGAR was the most promising on mechanism: companies describe commitments to investors before they staff them.
 When first tested it was the best of the early three, with 91% of hold-out splits positive.
 It still did not clear the bar, and its peak lag came out at **1–2 months**.
@@ -152,7 +167,7 @@ the evidence floor already used for verdicts, since several EDGAR series run at 
 filings a month. Only one skill cleared it, so there was no split left to test. We
 stopped there rather than hunting for a threshold that happened to work.
 
-**Six hypotheses tested, six refuted, and the one with a second chance failed that too.** That table is the project working as intended.
+**Six hypotheses tested, six refuted, and the one with a second chance failed that too.** A later look passed on paper, but only on shifting data. That table is the project working as intended.
 
 ## How it grades itself
 
@@ -168,17 +183,17 @@ mint new calls from **only** the data that existed at that point. Signals at ste
 are computed from `snapshots.slice(0, m+1)`, so the reference scale, the momentum
 window and source eligibility all see exactly what they would have seen at the time.
 
-**Current score — 84 graded calls over 74 months, 64 skills** (from `data/backtest.json`):
+**Current score — 87 graded calls over 75 months, 64 skills** (from `data/backtest.json`):
 
 | Call type | Hit rate | Right / wrong / partial |
 |---|---|---|
 | **Established** | **57%** | 8 / **0** / 6 |
-| Hype | 50% | 1 / 1 / 0 |
-| Receding | 60% | 9 / 4 / 2 |
-| Rising | 23% | 12 / 33 / 8 |
-| **Overall** | **36%** | 30 / 38 / 16 |
+| Hype | 67% | 2 / 1 / 0 |
+| Receding | 69% | 11 / 3 / 2 |
+| Rising | 24% | 13 / 32 / 9 |
+| **Overall** | **39%** | 34 / 36 / 17 |
 
-On 72 months it was 93 calls at 34%. The two new months account for part of the change.
+On 74 months it was 84 calls at 36%, and on 72 months 93 calls at 34%. New months account for part of the change.
 The rest is the archive itself: re-reading it moved some older months slightly, as posts
 were deleted after roles were filled ([`docs/RESEARCH.md`](docs/RESEARCH.md) has the numbers).
 
@@ -258,8 +273,8 @@ npm install
 npm run dev           # → http://localhost:3000
 ```
 
-The repo already ships with the real history: 74 months of Hacker News hiring data
-(Sep 2020 → Oct 2026) in `data/ledger.json`. Nothing else is needed to see it.
+The repo already ships with the real history: 75 months of Hacker News hiring data
+(Sep 2020 → Nov 2026) in `data/ledger.json`. Nothing else is needed to see it.
 
 `backfill` is what built that ledger. Most sources only answer *"what is true now"* — you
 cannot ask a job board what it said in March. Hacker News is the exception: the monthly
@@ -415,7 +430,7 @@ Three rules keep the score honest, and each exists because it caught a real bug:
 
 ## Honest status
 
-- **74 real months** (Sep 2020 → Oct 2026) across **64 skills**, mined from the Hacker News hiring archive.
+- **75 real months** (Sep 2020 → Nov 2026) across **64 skills**, mined from the Hacker News hiring archive.
   `npm run seed` generates a synthetic ledger for offline demos and flags itself as
   seeded in the UI *and* the data. Real and invented snapshots are never scored in the
   same ledger: `collect` refuses to add real numbers to a seeded one.
@@ -428,8 +443,8 @@ Three rules keep the score honest, and each exists because it caught a real bug:
   be re-run against new data.
 - **Market adjustment was tested and rejected** — it costs 17 percentage points of
   accuracy. `data/market.json` is kept as context, not as an input.
-- **Sample sizes are moderate** — 5 to 48 graded calls per verdict type across 85 total.
-  `table-stakes` (n=21) and `cooling` (n=11) are the load-bearing ones.
+- **Sample sizes are moderate** — 3 to 54 graded calls per verdict type across 87 total.
+  `table-stakes` (n=14) and `cooling` (n=16) are the load-bearing ones.
 - **The hiring signal is Hacker News**, so it reads startup and tech-forward hiring, not
   the whole labour market.
 - **Source reweighting (step 4) is not built.**
@@ -505,13 +520,14 @@ candidate **leading** indicators — every endpoint called live, with the traps 
 have manufactured fake signals written down next to them.
 
 Wikipedia, npm, SEC EDGAR, GitHub repos by topic and conference programmes were all
-tested against 72 months of hiring data, and re-tested on 74. All five failed. EDGAR (companies naming a
+tested against 72 months of hiring data, and re-tested on 74 and 75. All five failed. EDGAR (companies naming a
 technology to investors — Model Context Protocol went 0 → 1 → 26 → 40 across recent
 quarters) peaked at a lag of one to two months rather than the quarters its mechanism
 predicted. GitHub rose in the same month as hiring rather than ahead of it, and its
-pre-registered retest on two unseen months failed too. Conference programmes came
+pre-registered retest on two unseen months failed too. A second look a month later passed on paper,
+but only because Hacker News had changed its older months in the meantime. Conference programmes came
 closest at 72 months — only 8.8% of shuffled tests scored as well as the real one — but
-landed just under the bar set before the test, and two more months pushed it to 17%.
+landed just under the bar set before the test, two more months pushed it to 17%, and on 75 months it is back to 9.0%, still short.
 
 No candidate with a clear mechanism is left untested. The two still on the list — EU
 procurement notices and Coursera course-launch dates, both noted in

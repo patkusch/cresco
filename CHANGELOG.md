@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- November 2026 added: 75 months of hiring data. The backtest is now 39% right on 87 graded calls. All five early-warning signals still fail. The GitHub retest passes its rule on this second look, but the README explains why it is not counted.
 - `BACKFILL_MONTHS=eight` said the Hacker News archive could not be reached, which was not the problem. It, `LEADING_MONTHS` and `PATH_LIMIT` now say they need a number.
 - A mistyped name after `--only` tested or collected nothing, and the script still finished as if all was well. It now stops and lists the names it knows.
 - `--scale=abc` turned every result into nonsense, and `--months=abc` quietly ran every month (a three-hour job). Both scripts now stop and say what they need.

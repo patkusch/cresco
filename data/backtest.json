@@ -1,14 +1,14 @@
 {
-  "months": 74,
+  "months": 75,
   "from": "2020-09",
-  "to": "2026-10",
+  "to": "2026-11",
   "skills": 64,
-  "graded": 84,
-  "open": 10,
-  "correct": 30,
-  "wrong": 38,
-  "partial": 16,
-  "rate": 36,
+  "graded": 87,
+  "open": 9,
+  "correct": 34,
+  "wrong": 36,
+  "partial": 17,
+  "rate": 39,
   "byVerdict": {
     "table-stakes": {
       "scored": 14,
@@ -18,25 +18,25 @@
       "rate": 57
     },
     "rising": {
-      "scored": 53,
-      "correct": 12,
-      "wrong": 33,
-      "partial": 8,
-      "rate": 23
+      "scored": 54,
+      "correct": 13,
+      "wrong": 32,
+      "partial": 9,
+      "rate": 24
     },
     "cooling": {
-      "scored": 15,
-      "correct": 9,
-      "wrong": 4,
+      "scored": 16,
+      "correct": 11,
+      "wrong": 3,
       "partial": 2,
-      "rate": 60
+      "rate": 69
     },
     "hype": {
-      "scored": 2,
-      "correct": 1,
+      "scored": 3,
+      "correct": 2,
       "wrong": 1,
       "partial": 0,
-      "rate": 50
+      "rate": 67
     }
   }
 }
